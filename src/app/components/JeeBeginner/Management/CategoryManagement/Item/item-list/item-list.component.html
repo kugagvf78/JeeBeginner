@@ -1,0 +1,173 @@
+<div class="card card-custom gutter-b">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="card-title">
+            <span class="card-label h4">MẶT HÀNG</span>
+        </div>
+        <div *ngIf="service.Visible" class="card-toolbar">
+
+            <button mat-raised-button class="mr-2 btn-import btn-mic" (click)="importData()">
+                <mat-icon>import_contacts</mat-icon>
+                Import dữ liệu
+            </button>
+
+            <button mat-raised-button color="primary" class="mr-2 ja_btn-addnew" (click)="create()">
+                <mat-icon>add</mat-icon>
+                Thêm mới
+            </button>
+
+            <button mat-icon-button class="color_more">
+                <mat-icon class="large-icon">more_vert</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="form form-label-right ml-4 rounded p-3 mb-3" [formGroup]="filterGroup" *ngIf="showFilter">
+            <div class="form-group row">
+
+                <div class="col-lg-6" [formGroup]="searchGroup">
+                    <small class="form-text text-muted"><b>Tìm kiếm</b></small>
+                    <input type="text" class="form-control" formControlName="searchTerm"
+                        placeholder="Tìm kiếm tất cả dữ liệu" />
+                </div>
+                <div class="col-lg-3">
+                    <small class="form-text text-muted"><b>Loại mặt hàng</b></small>
+                    <select class="form-control" formControlName="loaiMatHang">
+                        <option value="">Tất cả</option>
+                        <option *ngFor="let lmh of loaiMatHangList" [value]="lmh.idLMH">
+                            {{ lmh.tenLMH }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3">
+                    <small class="form-text text-muted"><b>Đơn vị tính</b></small>
+                    <select class="form-control" formControlName="donViTinh">
+                        <option value="">Tất cả</option>
+                        <option *ngFor="let dvt of donViTinhList" [value]="dvt.idDVT">
+                            {{ dvt.tenDVT }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3">
+                    <small class="form-text text-muted"><b>Nhãn hiệu</b></small>
+                    <select class="form-control" formControlName="nhanHieu">
+                        <option value="">Tất cả</option>
+                        <option *ngFor="let nh of brandList" [value]="nh.idNhanHieu">
+                            {{ nh.tenNhanHieu }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3">
+                    <small class="form-text text-muted"><b>Xuất xứ</b></small>
+                    <select class="form-control" formControlName="xuatXu">
+                        <option value="">Tất cả</option>
+                        <option *ngFor="let xx of originList" [value]="xx.idXuatXu">
+                            {{ xx.tenXuatXu }}
+                        </option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="service.Visible" class="mb-3 d-flex align-items-center ml-5">
+            <span class="mr-3">Số lượng đã chọn: {{ selectedCount }}</span>
+            <button mat-raised-button color="warn" [disabled]="isDeleteDisabled" (click)="deleteSelected()">
+                <mat-icon>delete</mat-icon>
+                Xóa mặt hàng
+            </button>
+        </div>
+
+        <div class="table-responsive angular-bootstrap-table" [ngStyle]="{ height: getHeight() }">
+            <table mat-table class="table table-head-custom table-vertical-center overflow-hidden"
+                [dataSource]="dataSource">
+
+                <ng-container matColumnDef="select">
+                    <th mat-header-cell *matHeaderCellDef>
+                        <mat-checkbox [checked]="isAllSelected" [indeterminate]="isIndeterminate"
+                            (change)="toggleSelectAll($event)">
+                        </mat-checkbox>
+                    </th>
+
+                    <td mat-cell *matCellDef="let row">
+                        <mat-checkbox [(ngModel)]="row.selected" (change)="updateHeaderCheckboxState()">
+                        </mat-checkbox>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="stt">
+                    <th mat-header-cell *matHeaderCellDef>#</th>
+                    <td mat-cell *matCellDef="let r; let i = index">
+                        {{ (paginator.page - 1) * paginator.pageSize + i + 1 }}
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="hinhAnh">
+                    <th mat-header-cell *matHeaderCellDef>Hình ảnh</th>
+                    <td mat-cell *matCellDef="let r">
+                        <img [src]="r.hinhAnh" alt="" width="40" height="40" />
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="maHang">
+                    <th *matHeaderCellDef>
+                        Mã hàng
+                        <app-sort-icon column="maHang" [activeColumn]="sorting.column"
+                            [activeDirection]="sorting.direction" (sort)="sort($event)">
+                        </app-sort-icon>
+                    </th>
+                    <td mat-cell *matCellDef="let r">{{ r.maHang }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="tenMatHang">
+                    <th mat-header-cell *matHeaderCellDef>Tên mặt hàng
+                        <app-sort-icon column="tenMatHang" [activeColumn]="sorting.column"
+                            [activeDirection]="sorting.direction" (sort)="sort($event)">
+                        </app-sort-icon>
+                    </th>
+                    <td mat-cell *matCellDef="let r">{{ r.tenMatHang }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="soKyTinhKhauHaoToiThieu">
+                    <th mat-header-cell *matHeaderCellDef style="text-align: center;">Số kỳ tính khấu hao tối thiểu
+                        <app-sort-icon column="soKyTinhKhauHaoToiThieu" [activeColumn]="sorting.column"
+                            [activeDirection]="sorting.direction" (sort)="sort($event)">
+                        </app-sort-icon>
+                    </th>
+                    <td mat-cell *matCellDef="let r" style="text-align: center;">{{ r.soKyTinhKhauHaoToiThieu }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="soKyTinhKhauHaoToiDa">
+                    <th mat-header-cell *matHeaderCellDef style="text-align: center;">Số kỳ tính khấu hao tối đa
+                        <app-sort-icon column="soKyTinhKhauHaoToiDa" [activeColumn]="sorting.column"
+                            [activeDirection]="sorting.direction" (sort)="sort($event)">
+                        </app-sort-icon>
+                    </th>
+                    <td mat-cell *matCellDef="let r" style="text-align: center;">{{ r.soKyTinhKhauHaoToiDa }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="thaotac">
+                    <th mat-header-cell *matHeaderCellDef class="text-center">Thao tác</th>
+                    <td mat-cell *matCellDef="let r" class="text-center">
+                        <button *ngIf="service.Visible" mat-icon-button color="primary" (click)="update(r)"
+                            matTooltip="Chỉnh sửa">
+                            <mat-icon>edit</mat-icon>
+                        </button>
+                        <button *ngIf="service.Visible" mat-icon-button color="warn" (click)="delete(r)"
+                            matTooltip="Xóa">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            </table>
+        </div>
+
+        <app-paginator [paginator]="paginator" [isLoading]="isLoading" (paginate)="paginate($event)">
+        </app-paginator>
+    </div>
+</div>

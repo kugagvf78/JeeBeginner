@@ -1,0 +1,78 @@
+<div class="modal-content">
+    <div class="modal-header d-flex justify-content-between align-items-center">
+        <div class="modal-title h4 mb-0">
+            <span>IMPORT DỮ LIỆU TỪ EXCEL</span>
+        </div>
+        <button mat-raised-button color="basic" (click)="onCancel()">Trở lại</button>
+    </div>
+
+    <div class="modal-body p-4">
+        <div class="form-group">
+            <div class="ml-5 d-flex justify-content-between">
+                <div>
+                    <label><b>Chọn file dữ liệu*</b></label>
+                    <div *ngIf="selectedFile" class="ml-3 text-success d-flex align-items-center">
+                        <mat-icon>check_circle</mat-icon>
+                        <span class="ml-1">{{ selectedFile.name }}</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center mt-2">
+                    <button mat-raised-button class="ja_btn-addcontinue" type="button" (click)="fileInput.click()">
+                        Chọn file
+                    </button>
+                    <input type="file" #fileInput hidden (change)="onFileSelected($event, fileInput)" />
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex mt-4">
+            <button mat-raised-button class="ja_btn-export" (click)="onImport()" [disabled]="!selectedFile">
+                <mat-icon>import_contacts</mat-icon> Import dữ liệu
+            </button>
+
+            <button mat-raised-button style="background-color: #00C875; color: white" class="btn-mic ml-4"
+                (click)="onDownloadTemplate()">
+                <mat-icon>file_download</mat-icon> Tải file mẫu
+            </button>
+        </div>
+
+        <div class="table-responsive mt-4" *ngIf="data?.importedItems?.length > 0">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Mã hàng</th>
+                        <th>Tên mặt hàng</th>
+                        <th>Tên khác</th>
+                        <th>Đơn giá</th>
+                        <th>ID loại mặt hàng</th>
+                        <th>ID đơn vị tính</th>
+                        <th>Mô tả</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of data.importedItems; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td>{{ item.maHang }}</td>
+                        <td>{{ item.tenMatHang }}</td>
+                        <td>{{ item.tenKhac }}</td>
+                        <td>{{ item.donGia }}</td>
+                        <td>{{ item.idLoaiMatHang }}</td>
+                        <td>{{ item.idDonViTinh }}</td>
+                        <td>{{ item.moTa }}</td>
+                        <td>
+                            <button mat-icon-button color="warn" (click)="data.importedItems.splice(i, 1)">
+                                <mat-icon>delete</mat-icon>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div *ngIf="!data?.importedItems?.length" class="text-center text-muted mt-4">
+            Không có dữ liệu
+        </div>
+    </div>
+</div>

@@ -1,0 +1,151 @@
+<div class="card card-custom gutter-b">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-label">Danh sách đối tác</span>
+    </div>
+    <div class="card-toolbar">
+      <button *ngIf="partnerManagementService.Visible" mat-raised-button class="ja_btn-addnew" (click)="create()">Thêm
+        đối tác</button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="form form-label-right ml-4">
+      <div class="form-group row">
+        <div class="col-lg-3 ml-1" [formGroup]="searchGroup">
+          <small class="form-text text-muted"><b>Tên đối tác</b></small>
+          <input type="text" class="form-control" placeholder="" formControlName="searchTerm" />
+        </div>
+        <div class="col-lg-3" [formGroup]="filterGroup">
+          <small class="form-text text-muted"><b>Ngày bắt đầu sử dụng</b></small>
+          <mat-form-field class="date-fix" appearance="outline">
+            <input matInput formControlName="ngaybatdausudung" [matDatepicker]="pickerStart" />
+            <mat-datepicker-toggle matSuffix [for]="pickerStart"></mat-datepicker-toggle>
+            <mat-datepicker #pickerStart></mat-datepicker>
+          </mat-form-field>
+        </div>
+        <div class="col-lg-2" [formGroup]="filterGroup">
+          <small class="form-text text-muted"><b>Ngày hết hạn</b></small>
+          <mat-form-field class="date-fix" appearance="outline">
+            <input matInput formControlName="ngayhethan" [matDatepicker]="pickerEnd" />
+            <mat-datepicker-toggle matSuffix [for]="pickerEnd"></mat-datepicker-toggle>
+            <mat-datepicker #pickerEnd></mat-datepicker>
+          </mat-form-field>
+        </div>
+        <div class="col-lg-2" [formGroup]="filterGroup">
+          <small class="form-text text-muted"><b>Tình trạng</b></small>
+          <select class="form-control" formControlName="status">
+            <option value="-1">Tất cả</option>
+            <option value="0">Đang sử dụng</option>
+            <option value="1">Tạm khóa</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive angular-bootstrap-table" [ngStyle]="{ height: getHeight() }">
+      <table mat-table class="table table-head-custom table-vertical-center overflow-hidden"
+        [dataSource]="(partnerManagementService.items$ | async) || []">
+
+        <ng-container matColumnDef="stt">
+          <th *matHeaderCellDef>
+            <span>STT</span>
+          </th>
+          <td mat-cell *matCellDef="let r; let i = index">
+            {{ (paginator.page - 1) * paginator.pageSize + i + 1 }}
+          </td>
+        </ng-container>
+
+        <!-- Tên đối tác -->
+        <ng-container matColumnDef="tendoitac">
+          <th *matHeaderCellDef>
+            <span>Tên đối tác</span>
+            <app-sort-icon column="partnerName" [activeColumn]="sorting.column" [activeDirection]="sorting.direction"
+              (sort)="sort($event)"></app-sort-icon>
+          </th>
+          <td mat-cell *matCellDef="let r">{{ r.partnerName }}</td>
+        </ng-container>
+
+        <!-- Code -->
+        <ng-container matColumnDef="code">
+          <th *matHeaderCellDef>
+            <span>Code</span>
+            <app-sort-icon column="code" [activeColumn]="sorting.column" [activeDirection]="sorting.direction"
+              (sort)="sort($event)"></app-sort-icon>
+          </th>
+          <td mat-cell *matCellDef="let r">{{ r.code }}</td>
+        </ng-container>
+
+        <!-- Người liên hệ -->
+        <ng-container matColumnDef="nguoilienhe">
+          <th *matHeaderCellDef>Người liên hệ</th>
+          <td mat-cell *matCellDef="let r">{{ r.contactName }}</td>
+        </ng-container>
+
+        <!-- Điện thoại -->
+        <ng-container matColumnDef="dienthoai">
+          <th *matHeaderCellDef>Điện thoại</th>
+          <td mat-cell *matCellDef="let r">{{ r.contactPhone }}</td>
+        </ng-container>
+
+        <!-- Ngày bắt đầu -->
+        <ng-container matColumnDef="ngaybatdau">
+          <th *matHeaderCellDef>Ngày bắt đầu</th>
+          <td mat-cell *matCellDef="let r">{{ r.joinDate }}</td>
+        </ng-container>
+
+        <!-- Số account -->
+        <ng-container matColumnDef="soaccount">
+          <th *matHeaderCellDef>Số account</th>
+          <td mat-cell *matCellDef="let r" (click)="goToAccount()" style="cursor: pointer;">
+            {{ r.numberAccount }}
+          </td>
+        </ng-container>
+
+        <!-- Số khách hàng -->
+        <ng-container matColumnDef="sokhachhang">
+          <th *matHeaderCellDef>Số khách hàng</th>
+          <td mat-cell *matCellDef="let r">{{ r.numberCustomer }}</td>
+        </ng-container>
+
+        <!-- Tình trạng -->
+        <ng-container matColumnDef="tinhtrang">
+          <th *matHeaderCellDef style="text-align: center;">
+            <span>Tình trạng</span>
+            <app-sort-icon column="isLock" [activeColumn]="sorting.column" [activeDirection]="sorting.direction"
+              (sort)="sort($event)"></app-sort-icon>
+          </th>
+          <td mat-cell *matCellDef="let r" [style.background-color]="getColorStatus(r.isLock)"
+            style="text-align: center; color: white; cursor: pointer;" (click)="updateStatus(r)">
+            {{ getTileStatus(r.isLock) }}
+          </td>
+        </ng-container>
+
+        <!-- Thao tác -->
+        <ng-container matColumnDef="thaotac">
+          <th *matHeaderCellDef style="text-align: center;">Thao tác</th>
+          <td mat-cell *matCellDef="let r" style="text-align: center;">
+            <button *ngIf="partnerManagementService.Visible" mat-icon-button color="primary"
+              (click)="update(r); $event.stopPropagation()" matTooltip="Chỉnh sửa">
+              <mat-icon>mode_edit</mat-icon>
+            </button>
+            <button *ngIf="partnerManagementService.Visible" mat-icon-button color="warn" class="btn-delete"
+              (click)="delete(r); $event.stopPropagation()" matTooltip="Xóa">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <!-- Header và Row -->
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" (click)="row.highlighted = !row.highlighted"
+          [ngClass]="{ hovered: row.hovered, highlighted: row.highlighted }" (mouseover)="row.hovered = true"
+          (mouseout)="row.hovered = false"></tr>
+      </table>
+    </div>
+
+    <!-- Paginator -->
+    <app-paginator class="d-flex justify-content-between align-items-center flex-wrap" [paginator]="paginator"
+      [isLoading]="isLoading" (paginate)="paginate($event)">
+    </app-paginator>
+  </div>
+</div>

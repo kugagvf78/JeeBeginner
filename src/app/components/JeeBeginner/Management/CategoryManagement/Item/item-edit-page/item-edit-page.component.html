@@ -1,0 +1,200 @@
+<div class="card card-custom gutter-b">
+    <div class="card-header">
+        <div class="card-title">
+            <span class="h4">{{ isEditMode ? 'Sửa mặt hàng' : 'Thêm mặt hàng' }}</span>
+        </div>
+        <div class="card-footer d-flex justify-content-end">
+            <button mat-raised-button class="mr-3 btn-mic" (click)="cancel()">
+                <mat-icon>arrow_back</mat-icon> Trở lại
+            </button>
+            <button mat-raised-button class="mr-3 btn-mic" (click)="resetForm()">
+                <mat-icon>settings</mat-icon> Đặt lại
+            </button>
+            <button mat-raised-button [class.spinner]="isLoadingSubmit$ | async" [disabled]="isLoadingSubmit$ | async"
+                class="ja_btn-addcontinue" (click)="onSave()">
+                <mat-icon>save</mat-icon> Lưu
+            </button>
+        </div>
+    </div>
+
+    <div class="card-body m-5">
+        <form class="form form-label-right" [formGroup]="formGroup">
+            <!-- Mã hàng / Tên mặt hàng -->
+            <div class="form-group row">
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="example-full-width">
+                        <mat-label>Mã hàng</mat-label>
+                        <input matInput formControlName="maHang" required />
+                        <mat-error *ngIf="formGroup.get('maHang')?.hasError('required')">
+                            Mã hàng là bắt buộc
+                        </mat-error>
+                        <mat-error *ngIf="formGroup.get('maHang')?.hasError('maxlength')">
+                            Tối đa 50 ký tự
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="example-full-width">
+                        <mat-label>Tên mặt hàng</mat-label>
+                        <input matInput formControlName="tenMatHang" required />
+                        <mat-error *ngIf="formGroup.get('tenMatHang')?.hasError('required')">
+                            Tên mặt hàng là bắt buộc
+                        </mat-error>
+                        <mat-error *ngIf="formGroup.get('tenMatHang')?.hasError('maxlength')">
+                            Tối đa 500 ký tự
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Loại mặt hàng / Đơn vị tính -->
+            <div class="form-group row">
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="example-full-width">
+                        <mat-label>Loại mặt hàng</mat-label>
+                        <mat-select formControlName="idLMH" required>
+                            <mat-option [value]="null">-- Chọn loại mặt hàng --</mat-option>
+                            <mat-option *ngFor="let item of loaiMatHangList" [value]="item.idLMH">
+                                {{ item.tenLMH }}
+                            </mat-option>
+                        </mat-select>
+                        <mat-error *ngIf="formGroup.get('idLMH')?.hasError('required')">
+                            Vui lòng chọn loại mặt hàng
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="example-full-width">
+                        <mat-label>Đơn vị tính</mat-label>
+                        <mat-select formControlName="idDVT" required>
+                            <mat-option [value]="null">-- Chọn đơn vị tính --</mat-option>
+                            <mat-option *ngFor="let dvt of donViTinhList" [value]="dvt.idDVT">
+                                {{ dvt.tenDVT }}
+                            </mat-option>
+                        </mat-select>
+                        <mat-error *ngIf="formGroup.get('idDVT')?.hasError('required')">
+                            Vui lòng chọn đơn vị tính
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Giá mua / Giá bán -->
+            <div class="form-group row">
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="example-full-width">
+                        <mat-label>Giá mua</mat-label>
+                        <input matInput type="number" formControlName="giaMua" />
+                        <mat-error *ngIf="formGroup.get('giaMua')?.hasError('required')">
+                            Giá mua là bắt buộc
+                        </mat-error>
+                        <mat-error *ngIf="formGroup.get('giaMua')?.hasError('min')">
+                            Giá mua phải ≥ 0
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="example-full-width">
+                        <mat-label>Giá bán</mat-label>
+                        <input matInput type="number" formControlName="giaBan" />
+                        <mat-error *ngIf="formGroup.get('giaBan')?.hasError('required')">
+                            Giá bán là bắt buộc
+                        </mat-error>
+                        <mat-error *ngIf="formGroup.get('giaBan')?.hasError('min')">
+                            Giá bán phải ≥ 0
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- VAT / Định mức tồn tối thiểu -->
+            <div class="form-group row">
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="example-full-width">
+                        <mat-label>VAT</mat-label>
+                        <input matInput type="number" formControlName="vat" />
+                        <mat-error *ngIf="formGroup.get('vat')?.hasError('min')">
+                            VAT ≥ 0
+                        </mat-error>
+                        <mat-error *ngIf="formGroup.get('vat')?.hasError('max')">
+                            VAT ≤ 100
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="example-full-width">
+                        <mat-label>Định mức tồn tối thiểu</mat-label>
+                        <input matInput type="number" formControlName="lowerLimit" />
+                        <mat-error *ngIf="formGroup.get('lowerLimit')?.hasError('min')">
+                            Định mức tối thiểu phải ≥ 0
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Định mức tồn tối đa / Khấu hao tối thiểu -->
+            <div class="form-group row">
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="example-full-width">
+                        <mat-label>Định mức tồn tối đa</mat-label>
+                        <input matInput type="number" formControlName="upperLimit" />
+                        <mat-error *ngIf="formGroup.get('upperLimit')?.hasError('min')">
+                            Định mức tối đa phải ≥ 0
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="example-full-width">
+                        <mat-label>Số kỳ tính khấu hao tối thiểu</mat-label>
+                        <input matInput type="number" formControlName="soKyTinhKhauHaoToiThieu" />
+                        <mat-error *ngIf="formGroup.get('soKyTinhKhauHaoToiThieu')?.hasError('min')">
+                            Khấu hao tối thiểu phải ≥ 0
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Khấu hao tối đa / Theo dõi lô -->
+            <div class="form-group row">
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="example-full-width">
+                        <mat-label>Số kỳ tính khấu hao tối đa</mat-label>
+                        <input matInput type="number" formControlName="soKyTinhKhauHaoToiDa" />
+                        <mat-error *ngIf="formGroup.get('soKyTinhKhauHaoToiDa')?.hasError('min')">
+                            Khấu hao tối đa phải ≥ 0
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+                <div class="col-lg-2 d-flex align-items-center">
+                    <mat-checkbox formControlName="theoDoiLo">Theo dõi lô</mat-checkbox>
+                </div>
+                <div class="col-lg-4 d-flex align-items-center">
+                    <mat-checkbox formControlName="isTaiSan">Là tài sản</mat-checkbox>
+                </div>
+            </div>
+
+            <!-- Mô tả / Chi tiết mô tả -->
+            <div class="form-group row">
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="example-full-width">
+                        <mat-label>Mô tả</mat-label>
+                        <input matInput formControlName="mota" />
+                        <mat-error *ngIf="formGroup.get('mota')?.hasError('maxlength')">
+                            Mô tả tối đa 2000 ký tự
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="example-full-width">
+                        <mat-label>Chi tiết mô tả</mat-label>
+                        <textarea matInput formControlName="chiTietMoTa"></textarea>
+                        <mat-error *ngIf="formGroup.get('chiTietMoTa')?.hasError('maxlength')">
+                            Chi tiết mô tả tối đa 4000 ký tự
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

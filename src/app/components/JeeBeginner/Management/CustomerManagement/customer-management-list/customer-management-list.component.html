@@ -1,0 +1,164 @@
+<div class="card card-custom gutter-b">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-label">Quản lý khách hàng</span>
+    </div>
+    <div class="card-search">
+      <app-jee-search-form [showSearch]="showSearch" (keywordEvent)="changeKeyword($event)"
+        (filterEvent)="changeFilter($event)"></app-jee-search-form>
+    </div>
+    <div class="card-toolbar">
+      <button *ngIf="customerManagementService.Visible" style="background-color: #16a850; color: white;" mat-raised-button class="ja_btn_tatca"
+        (click)="import()">Import khách
+        hàng</button>
+    </div>
+    &nbsp;&nbsp;
+    <div class="card-toolbar">
+      <button *ngIf="customerManagementService.Visible" mat-raised-button class="ja_btn-addnew"
+        (click)="create()">Thêm khách
+        hàng</button>
+    </div>
+  </div>
+  <div class="card-header">
+    <div class="card-title"></div>
+    <div class="card-toolbar">
+      <button [class.spinner]="loadingDateFilter$ | async" (click)="filterDaKhoa()"
+        style="background-color: white; color: black" mat-raised-button class="ja_btn_dangsudung">
+        Đã khóa <span *ngIf="dateFilter"> ({{ dateFilter.IsLock }})</span></button>&nbsp;&nbsp;
+      <button [class.spinner]="loadingDateFilter$ | async" (click)="filterDangSuDung()"
+        style="background-color: white; color: #3699ff" mat-raised-button class="ja_btn_dangsudung">
+        Đang sử dụng <span *ngIf="dateFilter"> ({{ dateFilter.IsUsed }})</span></button>&nbsp;&nbsp;
+      <button [class.spinner]="loadingDateFilter$ | async" (click)="filterSapHetHan()"
+        style="background-color: white; color: #1bc5bd" mat-raised-button class="ja_btn_saphethan">
+        Sắp hết hạn <span *ngIf="dateFilter"> ({{ dateFilter.SapHetHan }})</span></button>&nbsp;&nbsp;
+      <button [class.spinner]="loadingDateFilter$ | async" (click)="filterDaHetHan()"
+        style="background-color: white; color: #f64e60" mat-raised-button class="ja_btn_dahethan">
+        Đã hết hạn <span *ngIf="dateFilter"> ({{ dateFilter.HetHan }})</span></button>&nbsp;&nbsp;
+      <button [class.spinner]="loadingDateFilter$ | async" (click)="filterAll()"
+        style="background-color: white; color: #16a850" mat-raised-button class="ja_btn_tatca">
+        Tất cả <span *ngIf="dateFilter"> ({{ dateFilter.All }})</span>
+      </button>
+    </div>
+  </div>
+  <!-- body -->
+  <div class="card-body">
+    <div class="table-responsive angular-bootstrap-table" [ngStyle]="{ height: getHeight() }">
+      <table mat-table class="table table-head-custom table-vertical-center overflow-hidden"
+        [dataSource]="(customerManagementService.items$ | async) || []">
+        <ng-container matColumnDef="thongtinkhachhang">
+          <th *matHeaderCellDef class="mat-column-vinCode">
+            <span>Thông tin khách hàng</span>
+            <app-sort-icon column="thongtinkhachhang" [activeColumn]="sorting.column"
+              [activeDirection]="sorting.direction" (sort)="sort($event)"></app-sort-icon>
+          </th>
+          <td mat-cell *matCellDef="let r" [routerLink]="['info/', r.rowID]">
+            <div class="row">
+              <span style="font-weight: 600"> {{ r.code }}: &nbsp;</span>
+              <span>{{ r.companyName }} &nbsp;- &nbsp;</span>
+              <span> {{ getDate(r.registerDate) }}</span>
+            </div>
+            <div class="row">
+              <span style="font-weight: 600"> {{ r.registerName }}:&nbsp; </span>
+              <span style="font-style: italic">Tạo bởi Jeecustomer &nbsp;{{ getDateTime(r.registerDate) }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="thongtinnguoihotro">
+          <th *matHeaderCellDef style="text-align: center">
+            <span>Thông tin người hỗ trợ</span>
+          </th>
+          <td mat-cell *matCellDef="let r" style="text-align: center">
+            <div style="cursor: pointer">
+              <span>
+                <mat-icon>person_add</mat-icon>
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="dienthoainguoidaidien">
+          <th *matHeaderCellDef>
+            <span>Điện thoại người đại diện</span>
+            <app-sort-icon column="dienthoainguoidaidien" [activeColumn]="sorting.column"
+              [activeDirection]="sorting.direction" (sort)="sort($event)"></app-sort-icon>
+          </th>
+          <td mat-cell *matCellDef="let r">
+            <span>{{ r.phone }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="thongtinsudung">
+          <th *matHeaderCellDef>
+            <span>Thông tin sử dụng</span>
+          </th>
+          <td mat-cell *matCellDef="let r">
+            <div class="row">
+              <span>Số lượng hồ sơ</span>
+            </div>
+            <div class="row">
+              <span>Ngày đến hạn</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="thaotac">
+          <th *matHeaderCellDef style="text-align: center">
+            <span>Thao tác</span>
+          </th>
+          <td mat-cell *matCellDef="let item; let vi = index">
+            <button mat-icon-button [matMenuTriggerFor]="menu" #trigger="matMenuTrigger">
+              <!-- <mat-icon>more_horiz</mat-icon> -->
+              <i class="flaticon-more-v2 color_more"></i>
+            </button>
+            <mat-menu #menu="matMenu">
+              <button (click)="giaHan(item)" mat-menu-item type="button" matTooltip="Gia hạn ngày sử dụng">
+                <span style="color: #a900fe; cursor: pointer">
+                  <mat-icon style="color: #a900fe">date_range</mat-icon>Gia hạn ngày sử dụng
+                </span>
+              </button>
+              <button (click)="addNumberStaff(item)" mat-menu-item type="button" matTooltip="Thêm số lượng nhân viên">
+                <span style="color: #ffa800">
+                  <mat-icon style="color: #ffa800">person_add</mat-icon>Thêm số lượng nhân viên
+                </span>
+              </button>
+              <button (click)="addDeleteApp(item)" mat-menu-item type="button" matTooltip="Reset mật khẩu">
+                <span style="color: #1bc5bd">
+                  <mat-icon style="color: #1bc5bd">apps</mat-icon>Thêm xóa ứng dụng
+                </span>
+              </button>
+              <button (click)="resetPassword(item)" mat-menu-item type="button" matTooltip="Reset mật khẩu">
+                <span style="color: #0083fe">
+                  <mat-icon style="color: #0083fe">cached</mat-icon>Reset mật khẩu
+                </span>
+              </button>
+              <button *ngIf="item.status == 1" (click)="lockCustomer(item)" mat-menu-item type="button"
+                matTooltip="Khóa khách hàng">
+                <span style="color: #fe0058">
+                  <mat-icon style="color: #fe0058">enhanced_encryption</mat-icon>
+                  Khóa khách hàng
+                </span>
+              </button>
+              <button *ngIf="item.status == 0" (click)="unLockCustomer(item)" mat-menu-item type="button"
+                matTooltip="Mở khóa khách hàng">
+                <span style="color: #fe0058">
+                  <mat-icon style="color: #fe0058">lock_open</mat-icon>
+                  Mở khóa khách hàng
+                </span>
+              </button>
+            </mat-menu>
+          </td>
+
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" (click)="row.highlighted = !row.highlighted"
+          [ngClass]="{ hovered: row.hovered, highlighted: row.highlighted }" (mouseover)="row.hovered = true"
+          (mouseout)="row.hovered = false" style="cursor: pointer"></tr>
+
+      </table>
+    </div>
+    <!-- end: Table -->
+    <app-paginator class="d-flex justify-content-between align-items-center flex-wrap mr-5 ml-5" [paginator]="paginator"
+      [isLoading]="isLoading" (paginate)="paginate($event)"></app-paginator>
+  </div>
+</div>

@@ -1,0 +1,132 @@
+<div class="card card-custom gutter-b">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="card-title">
+            <span class="card-label h4">NHÓM</span>
+        </div>
+        <div *ngIf="service.visible" class="card-toolbar">
+            <button mat-raised-button class="mr-2 btn-import ja_btn-addnew" (click)="create()">
+                <mat-icon>add</mat-icon>
+                Thêm mới
+            </button>
+            <button mat-icon-button class="color_more">
+                <mat-icon class="large-icon">more_vert</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="form form-label-right ml-4 rounded p-3 mb-3" [formGroup]="filterGroup" *ngIf="showFilter">
+            <div class="form-group row">
+                <div class="col-lg-4" [formGroup]="searchGroup">
+                    <small class="form-text text-muted"><b>Tìm kiếm</b></small>
+                    <input type="text" class="form-control" formControlName="searchTerm"
+                        placeholder="Tìm kiếm theo ID hoặc tên nhóm" />
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive angular-bootstrap-table" [ngStyle]="{ height: getHeight() }">
+            <table mat-table class="table table-head-custom table-vertical-center overflow-hidden"
+                [dataSource]="dataSource">
+
+                <ng-container matColumnDef="stt">
+                    <th mat-header-cell *matHeaderCellDef>STT</th>
+                    <td mat-cell *matCellDef="let r; let i = index">
+                        {{ (paginator.page - 1) * paginator.pageSize + i + 1 }}
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="idgroup">
+                    <th mat-header-cell *matHeaderCellDef>
+                        ID Nhóm
+                        <app-sort-icon column="id_group" [activeColumn]="sorting.column"
+                            [activeDirection]="sorting.direction" (sort)="sort('id_group')">
+                        </app-sort-icon>
+                    </th>
+                    <td mat-cell *matCellDef="let r">{{ r.id_group }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="groupname">
+                    <th mat-header-cell *matHeaderCellDef>
+                        Tên nhóm
+                        <app-sort-icon column="groupName" [activeColumn]="sorting.column"
+                            [activeDirection]="sorting.direction" (sort)="sort('groupName')">
+                        </app-sort-icon>
+                    </th>
+                    <td mat-cell *matCellDef="let r">{{ r.groupName }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="isAdmin">
+                    <th mat-header-cell *matHeaderCellDef>
+                        Quản trị?
+                        <app-sort-icon column="isAdmin" [activeColumn]="sorting.column"
+                            [activeDirection]="sorting.direction" (sort)="sort('isAdmin')">
+                        </app-sort-icon>
+                    </th>
+                    <td mat-cell *matCellDef="let r">{{ r.isAdmin ? '✔' : '✖' }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="accountcount">
+                    <th mat-header-cell *matHeaderCellDef>
+                        Số tài khoản
+                        <app-sort-icon column="accountCount" [activeColumn]="sorting.column"
+                            [activeDirection]="sorting.direction" (sort)="sort('accountCount')">
+                        </app-sort-icon>
+                    </th>
+                    <td mat-cell *matCellDef="let r">{{ r.accountCount }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="permitcount">
+                    <th mat-header-cell *matHeaderCellDef>
+                        Số quyền
+                        <app-sort-icon column="permitCount" [activeColumn]="sorting.column"
+                            [activeDirection]="sorting.direction" (sort)="sort('permitCount')">
+                        </app-sort-icon>
+                    </th>
+                    <td mat-cell *matCellDef="let r">{{ r.permitCount }}</td>
+                </ng-container>
+
+
+                <ng-container matColumnDef="thaotac">
+                    <th mat-header-cell *matHeaderCellDef style="text-align: center">
+                        <span>Thao tác</span>
+                    </th>
+                    <td mat-cell *matCellDef="let r" style="text-align: center">
+                        <button *ngIf="service.visible" mat-icon-button [matMenuTriggerFor]="settingsMenu"
+                            matTooltip="Tùy chọn" (click)="$event.stopPropagation()">
+                            <mat-icon>settings</mat-icon>
+                        </button>
+
+                        <mat-menu #settingsMenu="matMenu">
+                            <button mat-menu-item (click)="goAccountList(r)">
+                                <mat-icon color="accent">group</mat-icon>
+                                <span>Danh sách tài khoản</span>
+                            </button>
+
+                            <button mat-menu-item (click)="goPermitList(r)">
+                                <mat-icon color="primary">vpn_key</mat-icon>
+                                <span>Danh sách quyền</span>
+                            </button>
+
+                            <button mat-menu-item (click)="update(r)">
+                                <mat-icon color="primary">mode_edit</mat-icon>
+                                <span>Chỉnh sửa</span>
+                            </button>
+
+                            <button mat-menu-item (click)="delete(r)">
+                                <mat-icon color="warn">delete</mat-icon>
+                                <span>Xóa</span>
+                            </button>
+                        </mat-menu>
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            </table>
+        </div>
+
+        <app-paginator [paginator]="paginator" [isLoading]="isLoading" (paginate)="paginate($event)">
+        </app-paginator>
+    </div>
+</div>

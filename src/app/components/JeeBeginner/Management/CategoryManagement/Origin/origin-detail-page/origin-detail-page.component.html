@@ -1,0 +1,90 @@
+<div class="card card-custom gutter-b">
+    <div class="card-header">
+        <div class="card-title">
+            <span class="h4">Chi tiết xuất xứ</span>
+        </div>
+
+        <div class="card-footer d-flex justify-content-end">
+            <button mat-raised-button class="mr-3 btn-mic" (click)="goBack()">
+                <mat-icon>arrow_back</mat-icon>
+                Trở lại
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading spinner -->
+    <div class="card-body text-center p-10" *ngIf="isLoading">
+        <mat-spinner diameter="40"></mat-spinner>
+    </div>
+
+    <!-- Form nội dung -->
+    <div class="card-body m-5" *ngIf="!isLoading">
+        <form class="form form-label-right" [formGroup]="formGroup">
+            <div class="form-group row">
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="w-100">
+                        <mat-label>ID Xuất xứ</mat-label>
+                        <input matInput formControlName="idXuatXu" [readonly]="true" />
+                    </mat-form-field>
+                </div>
+
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="w-100">
+                        <mat-label>Tên xuất xứ</mat-label>
+                        <input matInput formControlName="tenXuatXu" [readonly]="true" />
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="w-100">
+                        <mat-label>Ngày tạo</mat-label>
+                        <input matInput [value]="formGroup.get('createdDate')?.value | date: 'short'"
+                            [readonly]="true" />
+                    </mat-form-field>
+                </div>
+
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="w-100">
+                        <mat-label>Người tạo</mat-label>
+                        <input matInput formControlName="createdBy" [readonly]="true" />
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="w-100" floatLabel="always">
+                        <mat-label>Ngày sửa</mat-label>
+                        <input matInput [value]="formGroup.get('modifiedDate')?.value | date: 'short'"
+                            [readonly]="true" />
+                    </mat-form-field>
+                </div>
+
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="w-100" floatLabel="always">
+                        <mat-label>Người sửa</mat-label>
+                        <input matInput formControlName="modifiedBy" [readonly]="true" />
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="w-100" floatLabel="always">
+                        <mat-label>ID Khách hàng</mat-label>
+                        <input matInput formControlName="idCustomer" [readonly]="true" />
+                    </mat-form-field>
+                </div>
+
+                <div class="col-lg-6">
+                    <mat-form-field appearance="fill" class="w-100">
+                        <mat-label>Đã xóa</mat-label>
+                        <input matInput formControlName="isDel" [readonly]="true" />
+                    </mat-form-field>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,81 @@
+<div class="modal-content">
+    <div class="modal-header d-flex justify-content-between align-items-center">
+        <div class="modal-title h4 mb-0">
+            <span class="dialog-title">{{ getTitle() }}</span>
+        </div>
+
+        <div class="d-flex align-items-center">
+            <button mat-raised-button class="mr-3 btn-mic" (click)="cancel()" matTooltip="Quay lại">
+                <mat-icon>arrow_back</mat-icon>
+                Trở lại
+            </button>
+
+            <button mat-raised-button class="mr-3 ja_btn-addnew" [disabled]="isLoadingSubmit$ | async"
+                (click)="onSave()">
+                <mat-icon>save</mat-icon>
+                {{ isEditMode ? 'Lưu' : 'Lưu và trở lại' }}
+            </button>
+
+            <button *ngIf="!isEditMode" class="ja_btn-addcontinue mr-3" mat-raised-button
+                [class.spinner]="isLoadingSubmit$ | async" [disabled]="isLoadingSubmit$ | async"
+                matTooltip="Lưu thông tin và thêm mới liên tục" (click)="onSaveAndContinue()">
+                Lưu và thêm mới
+            </button>
+
+            <button mat-raised-button class="ja_btn-addnew" (click)="toggleFullscreen()"
+                matTooltip="Phóng to/Thu nhỏ popup">
+                <mat-icon>{{ isFullscreen ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>
+                Phóng to
+            </button>
+        </div>
+    </div>
+
+    <div class="overlay overlay-block cursor-default modal-body overflow-auto"
+        style="min-height: 150px; max-height: 60vh;">
+        <form class="form form-label-right" [formGroup]="formGroup">
+            <div class="form-group row">
+                <div class="col-lg-12">
+                    <mat-form-field class="example-full-width" appearance="fill">
+                        <mat-label>Mã loại</mat-label>
+                        <input matInput formControlName="maLoai" required />
+
+                        <mat-error *ngIf="formGroup.get('maLoai')?.hasError('required')">
+                            Trường này bắt buộc nhập
+                        </mat-error>
+                        <mat-error *ngIf="formGroup.get('maLoai')?.hasError('maxlength')">
+                            Không được vượt quá 10 ký tự
+                        </mat-error>
+                        <mat-error *ngIf="formGroup.get('maLoai')?.hasError('pattern')">
+                            Không được chứa ký tự đặc biệt
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="form-group row">
+
+                <div class="col-lg-12">
+                    <mat-form-field class="example-full-width" appearance="fill">
+                        <mat-label>Tên loại</mat-label>
+                        <input matInput formControlName="tenLoai" required />
+
+                        <mat-error *ngIf="formGroup.get('tenLoai')?.hasError('required')">
+                            Trường này bắt buộc nhập
+                        </mat-error>
+                        <mat-error *ngIf="formGroup.get('tenLoai')?.hasError('maxlength')">
+                            Không được vượt quá 100 ký tự
+                        </mat-error>
+                        <mat-error *ngIf="formGroup.get('tenLoai')?.hasError('pattern')">
+                            Không được chứa ký tự đặc biệt
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-lg-12 d-flex align-items-center">
+                    <mat-checkbox formControlName="trangThai"></mat-checkbox>
+                    <span class="ml-2">Còn hiệu lực</span>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

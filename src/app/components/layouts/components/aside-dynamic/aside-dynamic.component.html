@@ -1,0 +1,105 @@
+<!--begin::Brand-->
+<div class="brand flex-column-auto" id="kt_brand" [ngClass]="brandClasses">
+  <a (click)="GoError500()" class="brand-logo">
+    <img alt="Logo" style="width: 100px" [attr.src]="headerLogo" />
+  </a>
+
+  <ng-container *ngIf="asideSelfMinimizeToggle">
+    <button class="brand-toggle btn btn-sm px-0" id="kt_aside_toggle">
+      <img [src]="'./assets/media/svg/icons/Navigation/Angle-double-left.svg'" class="svg-icon svg-icon-xl"
+        style="width: 20px; height: 20px; filter: brightness(0) saturate(100%) invert(100%);">
+    </button>
+  </ng-container>
+</div>
+
+<!--begin::Aside Menu-->
+<div class="aside-menu-wrapper flex-column-fluid" id="kt_aside_menu_wrapper">
+  <ng-container *ngIf="disableAsideSelfDisplay">
+    <a routerLink="/">
+      <img alt="Logo" [attr.src]="headerLogo" />
+    </a>
+  </ng-container>
+
+  <ng-container *ngIf="menuConfig$ | async as menuConfig">
+    <div id="kt_aside_menu" class="aside-menu" [ngClass]="asideMenuCSSClasses" data-menu-vertical="1"
+      [attr.data-menu-scroll]="asideMenuScroll" [attr.data-menu-dropdown]="asideMenuDropdown"
+      data-menu-dropdown-timeout="500">
+      <ul class="menu-nav">
+        <ng-container *ngFor="let item of menuConfig.items">
+          <ng-container *ngTemplateOutlet="menu1LevelTemplate; context: { item: item }"></ng-container>
+        </ng-container>
+      </ul>
+    </div>
+  </ng-container>
+
+  <!-- 1 Level -->
+  <ng-template #menu1LevelTemplate let-item="item">
+    <ng-container *ngIf="!item.submenu; else hasSubmenu">
+      <li class="menu-item" [ngClass]="{ 'menu-item-open': isMenuItemActive(item.page) }">
+        <a class="menu-link" [routerLink]="item.page" routerLinkActive="active">
+          <img [src]="item.icon" style="width: 20px; margin-right: 7px; height: 20px;
+            filter: brightness(0) saturate(100%) invert(100%);" />
+          <span class="menu-text">{{ capitalizeFirst(item.title) }}</span>
+          <!-- icon > cho menu không có submenu -->
+          <i class="menu-arrow"></i>
+        </a>
+      </li>
+    </ng-container>
+    <ng-template #hasSubmenu>
+      <li class="menu-item menu-item-submenu" aria-haspopup="true" [ngClass]="{ 'menu-item-open': item.isOpen }">
+        <a class="menu-link custom-toggle" (click)="toggleMenu(item)">
+          <img *ngIf="item.icon" [src]="item.icon" class="svg-icon menu-icon">
+          <span class="menu-text">{{ item.title }}</span>
+          <i class="menu-arrow"></i>
+        </a>
+        <div class="menu-submenu" *ngIf="item.isOpen">
+          <i class="menu-arrow"></i>
+          <ul class="menu-subnav">
+            <ng-container *ngFor="let sub of item.submenu">
+              <ng-container *ngTemplateOutlet="menu2LevelTemplate; context: { item: sub }"></ng-container>
+            </ng-container>
+          </ul>
+        </div>
+      </li>
+    </ng-template>
+  </ng-template>
+
+  <!-- 2 Level -->
+  <ng-template #menu2LevelTemplate let-item="item">
+    <ng-container *ngIf="!item.submenu || item.submenu.length === 0; else hasSubmenu2">
+      <li class="menu-item" routerLinkActive="menu-item-active" [routerLinkActiveOptions]="{ exact: true }">
+        <a class="menu-link" [routerLink]="item.page">
+          <i class="menu-bullet menu-bullet-dot"><span></span></i>
+          <span class="menu-text">{{ item.title }}</span>
+        </a>
+      </li>
+    </ng-container>
+    <ng-template #hasSubmenu2>
+      <li class="menu-item menu-item-submenu" [ngClass]="{ 'menu-item-open': item.isOpen }">
+        <a class="menu-link custom-toggle" [routerLink]="item.page" (click)="toggleMenu(item)">
+          <i class="menu-bullet menu-bullet-dot"><span></span></i>
+          <span class="menu-text">{{ item.title }}</span>
+          <i class="menu-arrow"></i>
+        </a>
+        <div class="menu-submenu" *ngIf="item.isOpen">
+          <i class="menu-arrow"></i>
+          <ul class="menu-subnav">
+            <ng-container *ngFor="let sub of item.submenu">
+              <ng-container *ngTemplateOutlet="menu3LevelTemplate; context: { item: sub }"></ng-container>
+            </ng-container>
+          </ul>
+        </div>
+      </li>
+    </ng-template>
+  </ng-template>
+
+  <!-- 3 Level -->
+  <ng-template #menu3LevelTemplate let-item="item">
+    <li class="menu-item" routerLinkActive="menu-item-active" [routerLinkActiveOptions]="{ exact: true }">
+      <a class="menu-link" [routerLink]="item.page">
+        <i class="menu-bullet menu-bullet-dot"><span></span></i>
+        <span class="menu-text">{{ item.title }}</span>
+      </a>
+    </li>
+  </ng-template>
+</div>

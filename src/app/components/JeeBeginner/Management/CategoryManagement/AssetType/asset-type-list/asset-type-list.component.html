@@ -1,0 +1,93 @@
+<div class="card card-custom gutter-b">
+    <div class="card-header">
+        <div class="card-title">
+            <span class="card-label">LOẠI TÀI SẢN</span>
+        </div>
+        <div *ngIf="service.Visible" class="card-toolbar">
+            <button mat-raised-button class="mr-2 ja_btn-addnew btn-mic" (click)="importData()">
+                <mat-icon>import_contacts</mat-icon>
+                Import dữ liệu
+            </button>
+            <button mat-raised-button class="mr-2 ja_btn-addnew btn-mic" (click)="create()">
+                <mat-icon>add</mat-icon>
+                Thêm mới
+            </button>
+            <button mat-icon-button>
+                <mat-icon class="large-icon">more_vert</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="form form-label-right ml-5" *ngIf="showFilter">
+            <div class="form-group row">
+                <div class="col-lg-4 ml-1" [formGroup]="searchGroup">
+                    <small class="form-text text-muted">
+                        <b>Tìm kiếm theo mã loại, tên loại</b>
+                    </small>
+                    <input type="text" class="form-control" formControlName="searchTerm" placeholder="Tìm kiếm ..." />
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive angular-bootstrap-table" [ngStyle]="{ height: getHeight() }">
+            <table mat-table class="table table-head-custom table-vertical-center overflow-hidden"
+                [dataSource]="dataSource">
+
+                <ng-container matColumnDef="stt">
+                    <th *matHeaderCellDef>STT</th>
+                    <td mat-cell *matCellDef="let r; let i = index">
+                        {{ (paginator.page - 1) * paginator.pageSize + i + 1 }}
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="maLoai">
+                    <th *matHeaderCellDef>Mã loại
+                        <app-sort-icon column="maLoai" [activeColumn]="sorting.column"
+                            [activeDirection]="sorting.direction" (sort)="sort($event)">
+                        </app-sort-icon>
+                    </th>
+                    <td mat-cell *matCellDef="let r">{{ r.maLoai }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="tenLoai">
+                    <th *matHeaderCellDef>Tên loại
+                        <app-sort-icon column="tenLoai" [activeColumn]="sorting.column"
+                            [activeDirection]="sorting.direction" (sort)="sort($event)">
+                        </app-sort-icon>
+                    </th>
+                    <td mat-cell *matCellDef="let r">{{ r.tenLoai }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="trangThai">
+                    <th *matHeaderCellDef>Còn hiệu lực
+                        <app-sort-icon column="trangThai" [activeColumn]="sorting.column"
+                            [activeDirection]="sorting.direction" (sort)="sort($event)">
+                        </app-sort-icon>
+                    </th>
+                    <td mat-cell *matCellDef="let r">
+                        <mat-checkbox [checked]="r.trangThai" disabled></mat-checkbox>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="thaotac">
+                    <th *matHeaderCellDef style="text-align: center;">Thao tác</th>
+                    <td mat-cell *matCellDef="let r" style="text-align: center;">
+                        <button *ngIf="service.Visible" mat-icon-button color="primary" (click)="update(r)">
+                            <mat-icon>edit</mat-icon>
+                        </button>
+                        <button *ngIf="service.Visible" mat-icon-button color="warn" (click)="delete(r)">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            </table>
+        </div>
+
+        <app-paginator [paginator]="paginator" [isLoading]="isLoading" (paginate)="paginate($event)">
+        </app-paginator>
+    </div>
+</div>

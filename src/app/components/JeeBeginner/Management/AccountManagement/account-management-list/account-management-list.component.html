@@ -1,0 +1,175 @@
+<div class="card card-custom gutter-b">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-label">Danh sách tài khoản</span>
+    </div>
+    <div class="card-toolbar">
+      <button *ngIf="accountManagementService.Visible" mat-raised-button class="ja_btn-addnew" (click)="create()">Thêm
+        tài
+        khoản</button>
+    </div>
+  </div>
+  <!-- <div class="card-header">
+    <div class="card-title">
+    </div>
+    <div class="card-toolbar">
+      <button mat-raised-button class="ja_btn_dangsudung">{{'PARTNERMANAGEMENT.dangsudung' |
+        translate}}
+      </button>&nbsp;&nbsp;
+      <button mat-raised-button class="ja_btn_saphethan">{{'PARTNERMANAGEMENT.saphethan' |
+        translate}}
+      </button>&nbsp;&nbsp;
+      <button mat-raised-button class="ja_btn_dahethan">{{'PARTNERMANAGEMENT.dahethan' |
+        translate}}
+      </button>&nbsp;&nbsp;
+      <button mat-raised-button class="ja_btn_tatca">{{'PARTNERMANAGEMENT.tatca' |
+        translate}}
+      </button>
+    </div>
+  </div> -->
+  <!-- body -->
+  <div class="card-body">
+    <!-- begin: Filtration form -->
+    <div class="form form-label-right ml-4">
+      <div class="form-group row">
+        <div class="col-lg-2 ml-2" [formGroup]="filterGroup">
+          <small class="form-text text-muted"><b>Đối tác</b></small>
+          <select class="form-control" name="doitac" placeholder="Filter by Partner" formControlName="doitac">
+            <option value="-1">Tất cả</option>
+            <option *ngFor="let item of partnerFilters" [value]="item.partnerName">
+              {{ item.partnerName }}
+            </option>
+          </select>
+        </div>
+        <div class="col-lg-2" [formGroup]="searchGroup">
+          <small class="form-text text-muted"><b>Họ tên</b></small>
+          <input type="text" class="form-control" name="searchText" placeholder="" value=""
+            formControlName="searchTerm" />
+        </div>
+        <div class="col-lg-2" [formGroup]="filterGroup">
+          <small class="form-text text-muted"><b>Tình trạng</b></small>
+          <select class="form-control" placeholder="Filter by Type" name="status" formControlName="status">
+            <option value="-1">Tất cả</option>
+            <option value="0">Đang sử dụng</option>
+            <option value="1">Tạm khóa</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <!-- end: Filtration form -->
+
+    <div class="table-responsive angular-bootstrap-table" [ngStyle]="{ height: getHeight() }">
+      <table mat-table class=" table table-head-custom table-vertical-center overflow-hidden "
+        [dataSource]="dataSource">
+        <ng-container matColumnDef="stt">
+          <th *matHeaderCellDef class="mat-column-vinCode">
+            <span>STT</span>
+          </th>
+          <td mat-cell *matCellDef="let r; let i = index">
+            <span>{{ (paginator.page - 1) * paginator.pageSize + i + 1 }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="username">
+          <th *matHeaderCellDef class="mat-column-vinCode">
+            <span>Username</span>
+            <app-sort-icon column="username" [activeColumn]="sorting.column" [activeDirection]="sorting.direction"
+              (sort)="sort($event)"></app-sort-icon>
+          </th>
+          <td mat-cell *matCellDef="let r">
+            <span>{{r.username}}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="tendoitac">
+          <th *matHeaderCellDef>
+            <span>Tên đối tác</span>
+            <app-sort-icon column="tendoitac" [activeColumn]="sorting.column" [activeDirection]="sorting.direction"
+              (sort)="sort($event)"></app-sort-icon>
+          </th>
+          <td mat-cell *matCellDef="let r">
+            <span>{{ r.partnerName }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="hoten">
+          <th *matHeaderCellDef>
+            <span>Họ tên</span>
+          </th>
+          <td mat-cell *matCellDef="let r">
+            <span>{{ r.fullname }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="dienthoai">
+          <th *matHeaderCellDef>
+            <span>Điện thoại</span>
+          </th>
+          <td mat-cell *matCellDef="let r">
+            <span>{{ r.mobile }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="ngaytao">
+          <th *matHeaderCellDef>
+            <span>Ngày tạo</span>
+          </th>
+          <td mat-cell *matCellDef="let r">
+            <span>{{ r.createdDate }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="dangnhaplancuoi">
+          <th *matHeaderCellDef>
+            <span>Đăng nhập lần cuối</span>
+          </th>
+          <td mat-cell *matCellDef="let r">
+            <span>{{ r.lastLogin }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="tinhtrang">
+          <th *matHeaderCellDef style="padding-left: 0; text-align: center; color: white;">
+            <span>Tình trạng</span>
+            <app-sort-icon column="tinhtrang" [activeColumn]="sorting.column" [activeDirection]="sorting.direction"
+              (sort)="sort($event)"></app-sort-icon>
+          </th>
+          <td mat-cell *matCellDef="let r" style="padding-left: 0; text-align: center; color: white; cursor: pointer;"
+            [style.background-color]="getColorStatus(r.isLock)" (click)="updateStatus(r)">
+            <span>{{ getTileStatus(r.isLock) }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="thaotac">
+          <th *matHeaderCellDef style="text-align: center">
+            <span>Thao tác</span>
+          </th>
+          <td mat-cell *matCellDef="let r" style="text-align: center">
+            <button *ngIf="accountManagementService.Visible" mat-icon-button [matMenuTriggerFor]="settingsMenu"
+              matTooltip="Tùy chọn" (click)="$event.stopPropagation()">
+              <mat-icon>settings</mat-icon>
+            </button>
+
+            <mat-menu #settingsMenu="matMenu">
+              <button mat-menu-item (click)="update(r)">
+                <mat-icon color="primary">mode_edit</mat-icon>
+                <span>Chỉnh sửa</span>
+              </button>
+
+              <button mat-menu-item (click)="delete(r)">
+                <mat-icon color="warn">delete</mat-icon>
+                <span>Xóa</span>
+              </button>
+
+              <button mat-menu-item (click)="goPermit(r); $event.stopPropagation()">
+                <mat-icon color="accent">admin_panel_settings</mat-icon>
+                <span>Phân quyền</span>
+              </button>
+            </mat-menu>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef=" displayedColumns; sticky: true">
+        </tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" (click)="row.highlighted = !row.highlighted;"
+          [ngClass]="{ hovered: row.hovered, highlighted: row.highlighted }" (mouseover)="row.hovered = true"
+          (mouseout)="row.hovered = false"></tr>
+      </table>
+    </div>
+    <!-- end: Table -->
+    <app-paginator [paginator]="paginator" [isLoading]="isLoading" (paginate)="paginate($event)">
+    </app-paginator>
+  </div>
+</div>

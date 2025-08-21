@@ -1,0 +1,106 @@
+<div class="modal-content">
+    <div class="modal-header d-flex justify-content-between align-items-center">
+        <div class="modal-title h4 mb-0">
+            <span class="dialog-title">{{ getTitle() }}</span>
+        </div>
+
+        <div class="d-flex align-items-center">
+
+            <button mat-raised-button class="mr-3 btn-mic" (click)="cancel()" matTooltip="Quay lại">
+                <mat-icon>arrow_back</mat-icon>
+                Trở lại
+            </button>
+
+            <button mat-raised-button class="mr-3 ja_btn-addnew" [disabled]="isLoadingSubmit$ | async"
+                (click)="onSave()">
+                <mat-icon>save</mat-icon>
+                {{ isEditMode ? 'Lưu' : 'Lưu và trở lại' }}
+            </button>
+
+            <button *ngIf="!isEditMode" class="ja_btn-addcontinue mr-3" mat-raised-button
+                [class.spinner]="isLoadingSubmit$ | async" [disabled]="isLoadingSubmit$ | async"
+                matTooltip="Chọn để lưu thông tin thêm mới và khởi tạo lại phiếu mới với các thông tin mặc định"
+                (click)="onSaveAndContinue()">
+                Lưu và thêm mới
+            </button>
+
+
+            <button mat-raised-button class="ja_btn-addnew" (click)="toggleFullscreen()"
+                matTooltip="Phóng to/Thu nhỏ popup">
+                <mat-icon>{{ isFullscreen ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>
+                Phóng to
+            </button>
+        </div>
+    </div>
+
+    <div class="overlay overlay-block cursor-default modal-body overflow-auto"
+        style="min-height: 150px; max-height: 60vh;">
+        <form class="form form-label-right" [formGroup]="formGroup">
+            <div class="form-group row">
+                <div class="col-lg-6">
+                    <mat-form-field class="example-full-width" appearance="fill">
+                        <mat-label>Tên đơn vị</mat-label>
+                        <input matInput formControlName="tenDonVi" required />
+                        <mat-error *ngIf="formGroup.get('tenDonVi')?.hasError('required')">Tên đơn vị bắt
+                            buộc</mat-error>
+                        <mat-error *ngIf="formGroup.get('tenDonVi')?.hasError('maxlength')">Không vượt quá 500 ký
+                            tự</mat-error>
+                        <mat-error *ngIf="formGroup.get('tenDonVi')?.hasError('pattern')">Không được chứa ký tự đặc
+                            biệt</mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div class="col-lg-6">
+                    <mat-form-field class="example-full-width" appearance="fill">
+                        <mat-label>Địa chỉ</mat-label>
+                        <input matInput formControlName="diaChi" />
+                        <mat-error *ngIf="formGroup.get('diaChi')?.hasError('required')">Địa chỉ là bắt
+                            buộc</mat-error>
+                        <mat-error *ngIf="formGroup.get('diaChi')?.hasError('maxlength')">Không vượt quá 1000 ký
+                            tự</mat-error>
+                        <mat-error *ngIf="formGroup.get('diaChi')?.hasError('pattern')">Không được chứa ký tự đặc biệt
+                            lạ</mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-lg-6">
+                    <mat-form-field class="example-full-width" appearance="fill">
+                        <mat-label>Số điện thoại</mat-label>
+                        <input matInput formControlName="soDT" />
+                        <mat-error *ngIf="formGroup.get('soDT')?.hasError('required')">Số điện thoại bắt
+                            buộc</mat-error>
+                        <mat-error *ngIf="formGroup.get('soDT')?.hasError('pattern')">Chỉ nhập số, 10–11 chữ
+                            số</mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div class="col-lg-6">
+                    <mat-form-field class="example-full-width" appearance="fill">
+                        <mat-label>Người liên hệ</mat-label>
+                        <input matInput formControlName="nguoiLienHe" />
+                        <mat-error *ngIf="formGroup.get('nguoiLienHe')?.hasError('required')">Người liên hệ bắt
+                            buộc</mat-error>
+                        <mat-error *ngIf="formGroup.get('nguoiLienHe')?.hasError('maxlength')">Không vượt quá 500 ký
+                            tự</mat-error>
+                        <mat-error *ngIf="formGroup.get('nguoiLienHe')?.hasError('pattern')">Chỉ nhập chữ và khoảng
+                            trắng</mat-error>
+                    </mat-form-field>
+
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-lg-12">
+                    <mat-form-field class="example-full-width" appearance="fill">
+                        <mat-label>Ghi chú</mat-label>
+                        <textarea matInput formControlName="ghiChu"></textarea>
+                        <mat-error *ngIf="formGroup.get('ghiChu')?.hasError('maxlength')">Không vượt quá 2000 ký
+                            tự</mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

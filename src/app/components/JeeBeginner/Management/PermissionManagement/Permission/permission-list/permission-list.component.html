@@ -1,0 +1,91 @@
+<div class="card card-custom gutter-b">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="card-title">
+            <span class="card-label h4">QUYỀN</span>
+        </div>
+        <div *ngIf="service.visible" class="card-toolbar">
+            <button mat-raised-button class="mr-2 btn-import ja_btn-addnew" (click)="create()">
+                <mat-icon>add</mat-icon>
+                Thêm mới
+            </button>
+            <button mat-icon-button class="color_more">
+                <mat-icon class="large-icon">more_vert</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="form form-label-right ml-4 rounded p-3 mb-3" [formGroup]="filterGroup" *ngIf="showFilter">
+            <div class="form-group row">
+                <div class="col-lg-4" [formGroup]="searchGroup">
+                    <small class="form-text text-muted"><b>Tìm kiếm</b></small>
+                    <input type="text" class="form-control" formControlName="searchTerm"
+                        placeholder="Tìm kiếm theo ID, tên quyền hoặc mô tả" />
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive angular-bootstrap-table" [ngStyle]="{ height: getHeight() }">
+            <table mat-table class="table table-head-custom table-vertical-center overflow-hidden"
+                [dataSource]="dataSource">
+
+                <ng-container matColumnDef="stt">
+                    <th mat-header-cell *matHeaderCellDef>STT</th>
+                    <td mat-cell *matCellDef="let r; let i = index">
+                        {{ (paginator.page - 1) * paginator.pageSize + i + 1 }}
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="id_permit">
+                    <th mat-header-cell *matHeaderCellDef [style.width.px]="140">
+                        ID Quyền
+                        <app-sort-icon column="id_permit" [activeColumn]="sorting.column"
+                            [activeDirection]="sorting.direction" (sort)="sort($event)">
+                        </app-sort-icon>
+                    </th>
+                    <td mat-cell *matCellDef="let r" [style.width.px]="140">{{ r.id_permit }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="tenquyen">
+                    <th mat-header-cell *matHeaderCellDef [style.width.px]="370">
+                        Tên quyền
+                        <app-sort-icon column="tenquyen" [activeColumn]="sorting.column"
+                            [activeDirection]="sorting.direction" (sort)="sort($event)">
+                        </app-sort-icon>
+                    </th>
+                    <td mat-cell *matCellDef="let r" [style.width.px]="370">{{ r.tenquyen }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="description">
+                    <th mat-header-cell *matHeaderCellDef [style.width.px]="370">
+                        Mô tả
+                        <app-sort-icon column="description" [activeColumn]="sorting.column"
+                            [activeDirection]="sorting.direction" (sort)="sort($event)">
+                        </app-sort-icon>
+                    </th>
+                    <td mat-cell *matCellDef="let r" [style.width.px]="370">{{ r.description }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="thaotac">
+                    <th mat-header-cell *matHeaderCellDef class="text-center">Thao tác</th>
+                    <td mat-cell *matCellDef="let r" class="text-center">
+                        <button *ngIf="service.visible" mat-icon-button color="primary" (click)="update(r)"
+                            matTooltip="Chỉnh sửa">
+                            <mat-icon>edit</mat-icon>
+                        </button>
+                        <button *ngIf="service.visible" mat-icon-button color="warn" (click)="delete(r)"
+                            matTooltip="Xóa">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            </table>
+        </div>
+
+        <app-paginator [paginator]="paginator" [isLoading]="isLoading" (paginate)="paginate($event)">
+        </app-paginator>
+    </div>
+</div>
