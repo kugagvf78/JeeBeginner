@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { MenuItem, MenuConfig } from '../models/menu-item.interface';
-
+import { environment } from '../../../environments/environment';
 @Injectable({
   providedIn: 'root',
 })
@@ -10,13 +10,12 @@ export class DynamicAsideMenuService {
   private menuConfigSubject = new BehaviorSubject<MenuConfig>({ items: [] });
   public menuConfig$ = this.menuConfigSubject.asObservable();
 
-  private readonly apiUrl = 'https://localhost:7189/api/menu/LayMenuChucNang';
-  private readonly apiTest500 = 'https://localhost:7189/api/menu/test500';
+  private baseUrl = `${environment.apiUrl}/menu`;
 
   constructor(private http: HttpClient) { }
 
   public loadMenu(): void {
-    this.http.get<any>(this.apiUrl).subscribe({
+    this.http.get<any>(`${this.baseUrl}/LayMenuChucNang`).subscribe({
       next: (response) => {
         if (response.statusCode === 1 && Array.isArray(response.data)) {
           const items: MenuItem[] = response.data.map((menu: any) => ({
@@ -53,6 +52,6 @@ export class DynamicAsideMenuService {
   }
 
   public Test500(): void {
-    this.http.get<any>(this.apiTest500).subscribe();
+    this.http.get<any>(`${this.baseUrl}/apiTest500`).subscribe();
   }
 }

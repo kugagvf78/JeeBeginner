@@ -12,6 +12,7 @@
 .ja_btn-addnew,
 .ja_btn-addcontinue,
 .ja_btn-export,
+.ja_btn-import,
 .ja_btn-filter {
     background-color: #3699ff !important;
     color: #ffffff !important;
@@ -25,7 +26,8 @@
 .ja_btn-addcontinue .mat-icon,
 .ja_btn-export .mat-icon,
 .ja_btn-filter .mat-icon,
-.btn-mic .mat-icon {
+.btn-mic .mat-icon,
+.ja_btn-import .mat-icon {
     font-size: 18px;
     width: auto;
     height: auto;
@@ -75,6 +77,28 @@
 .ja_btn_tatca {
     background-color: #16a850;
     color: #ffffff;
+}
+
+
+.ja_btn-export {
+    display: flex;
+    align-items: center;
+}
+
+.ja_btn-import {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    .spinner-inline {
+        display: inline-flex !important;
+        vertical-align: middle;
+    }
+
+    mat-icon {
+        display: inline-flex;
+        align-items: center;
+    }
 }
 
 .icon-repeat2 {
@@ -301,7 +325,7 @@ th .mat-mdc-checkbox.mat-accent .mdc-checkbox__ripple {
 
 .mat-mdc-form-field {
     --mat-form-field-filled-container-color: white !important;
-    --mat-form-field-container-height: 40px;
+    --mat-form-field-container-height: 48px;
     --mat-form-field-filled-with-label-container-padding-top: 4px;
     --mat-form-field-filled-with-label-container-padding-bottom: 4px;
     --mat-form-field-focus-overlay-background: transparent !important;
@@ -353,6 +377,7 @@ th .mat-mdc-checkbox.mat-accent .mdc-checkbox__ripple {
     transform: translateY(-1.2em) scale(0.75) !important;
     color: #1976d2 !important;
 }
+
 
 .mat-mdc-text-field-wrapper.mdc-text-field.mdc-text-field--filled {
     border-bottom: 1px solid rgba(0, 0, 0, 0.42) !important;

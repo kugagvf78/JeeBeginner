@@ -33,7 +33,7 @@ export class AccountPermitComponent implements OnInit, OnDestroy {
     username = '';
     displayName: string | null = null;
 
-    displayedColumns: string[] = ['stt', 'id', 'name', 'edit', 'checked'];
+    displayedColumns: string[] = ['stt', 'id', 'name', 'checked', 'edit'];
     rows: PermissionRow[] = [];
     dataSource = new MatTableDataSource<PermissionRow>();
     paginator = new PaginatorState();

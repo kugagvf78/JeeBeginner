@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 @Component({
   selector: 'app-import-dialog',
@@ -13,12 +14,12 @@ import { FormsModule } from '@angular/forms';
     CommonModule,
     FormsModule,
     MatButtonModule,
-    MatIconModule
+    MatIconModule, MatProgressSpinnerModule
   ],
   templateUrl: './import-dialog.component.html'
 })
 export class ImportDialogComponent {
-  @Input() title: string = ''; 
+  @Input() title: string = '';
 
   @Output() cancel = new EventEmitter<void>();
   @Output() fileSelected = new EventEmitter<File>();
@@ -26,6 +27,7 @@ export class ImportDialogComponent {
   @Output() downloadTemplate = new EventEmitter<void>();
 
   selectedFile: File | null = null;
+  isLoading: boolean = false;
 
   onCancel() {
     this.cancel.emit();
@@ -41,10 +43,15 @@ export class ImportDialogComponent {
   }
 
   onImport() {
+    this.isLoading = true;
     this.import.emit();
   }
 
   onDownloadTemplate() {
     this.downloadTemplate.emit();
+  }
+
+  stopLoading() {
+    this.isLoading = false;
   }
 }

@@ -18,7 +18,7 @@ import { ImportDialogComponent } from '../../import-dialog/import-dialog.compone
         MatIconModule,
         ImportDialogComponent
     ],
-    providers: [InsurancePartnerService],
+    // ❌ bỏ providers: [InsurancePartnerService] đi
     template: `
     <app-import-dialog
       title="IMPORT DỮ LIỆU ĐỐI TÁC BẢO HIỂM"
@@ -36,7 +36,7 @@ export class InsurancePartnerImportDialogComponent {
     constructor(
         public dialogRef: MatDialogRef<InsurancePartnerImportDialogComponent>,
         @Inject(MAT_DIALOG_DATA) public data: any,
-        private insurancePartnerService: InsurancePartnerService,
+        private insurancePartnerService: InsurancePartnerService,   // lấy từ root, không phải instance mới
         private layoutUtilsService: LayoutUtilsService
     ) { }
 

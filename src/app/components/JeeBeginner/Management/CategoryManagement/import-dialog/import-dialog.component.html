@@ -28,9 +28,16 @@
     </div>
 
     <div class="d-flex mt-4">
-      <button mat-raised-button class="ja_btn-export" (click)="onImport()" [disabled]="!selectedFile">
-        <mat-icon>import_contacts</mat-icon> Import dữ liệu
+      <button mat-raised-button class="ja_btn-import" (click)="onImport()" [disabled]="!selectedFile || isLoading">
+
+        <mat-icon *ngIf="!isLoading" class="mr-2">import_contacts</mat-icon>
+
+        <mat-progress-spinner *ngIf="isLoading" diameter="18" mode="indeterminate" class="spinner-inline mr-2">
+        </mat-progress-spinner>
+
+        <span>{{ isLoading ? 'Đang import...' : 'Import dữ liệu' }}</span>
       </button>
+
 
       <button mat-raised-button style="background-color: #00C875; color: white" class="btn-mic ml-4"
         (click)="onDownloadTemplate()">

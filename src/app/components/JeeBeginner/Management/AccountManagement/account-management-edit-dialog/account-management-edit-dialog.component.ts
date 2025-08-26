@@ -136,7 +136,7 @@ export class AccountManagementEditDialogComponent implements OnInit, OnDestroy {
   loadForm() {
     this.formGroup = this.fb.group({
       hoten: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]],
-      sodienthoai: ['', [Validators.required, Validators.pattern(/^-?(0|[0-9]\d*)?$/), Validators.maxLength(50)]],
+      sodienthoai: ['', [Validators.required, Validators.pattern(/^-?(0|[0-9]\d*)?$/), Validators.maxLength(10)]],
       gioitinh: ['Nam', [Validators.required]],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(50)]],
       ghichu: ['', Validators.maxLength(500)],
@@ -188,11 +188,11 @@ export class AccountManagementEditDialogComponent implements OnInit, OnDestroy {
     return model;
   }
   isControlInvalid(controlName: string, errorType?: string): boolean {
-  const control = this.formGroup.get(controlName);
-  if (!control) return false;
-  return control.touched && control.invalid && 
-         (!errorType || control.hasError(errorType));
-}
+    const control = this.formGroup.get(controlName);
+    if (!control) return false;
+    return control.touched && control.invalid &&
+      (!errorType || control.hasError(errorType));
+  }
 
   private validatePasswords(): boolean {
     if (this.formGroup.value.password !== this.formGroup.value.repassword) {

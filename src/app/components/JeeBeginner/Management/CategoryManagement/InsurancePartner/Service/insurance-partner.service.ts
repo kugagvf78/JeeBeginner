@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { environment } from '../../../../../../environments/environment';
 import { InsurancePartnerDTO, InsurancePartnerModel } from '../Model/insurance-partner.model';
+import { map, filter } from 'rxjs/operators';
+import { HttpEvent, HttpEventType } from '@angular/common/http';
 
 type GetAllResponse = {
   data: InsurancePartnerDTO[];
@@ -52,11 +54,14 @@ export class InsurancePartnerService {
   }
 
   import(formData: FormData): Observable<any> {
-    return this.http.post(`${this.baseUrl}/import`, formData, {
-      reportProgress: true,
-      observe: 'events'
-    });
-  }
+  return this.http.post(`${this.baseUrl}/import`, formData, {
+    reportProgress: true,
+    observe: 'events'
+  }).pipe(
+    filter(event => event.type === HttpEventType.Response), // chỉ lấy response cuối
+    map(event => (event as any).body)                       // trả về body
+  );
+}
 
   downloadTemplate(): Observable<Blob> {
 
